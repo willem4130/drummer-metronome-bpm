@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drummer's Metronome & BPM Tracker Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #1a1a1a;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #00ff88;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Setlist Header */
+        .setlist-header {
+            background: #2a2a2a;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #00ff88;
+        }
+
+        .setlist-header .song-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .setlist-header .song-bpm {
+            color: #888;
+            font-size: 12px;
+        }
+
+        /* BPM Section */
+        .bpm-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .bpm-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .bpm-value {
+            font-size: 64px;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .time-signature {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Tap Area */
+        .tap-area {
+            background: #2a2a2a;
+            border: 3px solid #00ff88;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tap-area:hover {
+            background: #1a1a1a;
+        }
+
+        .tap-area.active {
+            background: #00ff88;
+            transform: scale(0.98);
+        }
+
+        .tap-area.active .tap-text {
+            color: #1a1a1a;
+        }
+
+        .tap-text {
+            font-size: 28px;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 15px;
+            transition: color 0.1s ease;
+        }
+
+        .beat-indicators {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .beat-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 6px;
+            background: #444;
+            transition: all 0.1s ease;
+        }
+
+        .beat-dot.active {
+            background: #00ff88;
+            width: 16px;
+            height: 16px;
+            border-radius: 8px;
+        }
+
+        /* Controls */
+        .bpm-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-control {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #00ff88;
+            padding: 12px 8px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-control:hover {
+            background: #3a3a3a;
+            border-color: #00ff88;
+        }
+
+        .btn-control:active {
+            transform: scale(0.95);
+        }
+
+        /* Play Controls */
+        .play-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-play {
+            flex: 1;
+            background: #2a2a2a;
+            border: 2px solid #00ff88;
+            color: #00ff88;
+            padding: 16px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-play:hover {
+            background: #1a1a1a;
+        }
+
+        .btn-play.active {
+            background: #00ff88;
+            color: #1a1a1a;
+        }
+
+        .btn-play:active {
+            transform: scale(0.98);
+        }
+
+        /* BPM Tracker */
+        .tracker {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #00ff88;
+        }
+
+        .tracker-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-item {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid #444;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: #888;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #00ff88;
+        }
+
+        .metric-value.pocket {
+            font-size: 24px;
+        }
+
+        /* Navigation */
+        .navigation {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            color: #00ff88;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+        }
+
+        .btn-nav:hover {
+            background: #3a3a3a;
+        }
+
+        .info-box {
+            background: #3a3a3a;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00ff88;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .title-bar {
+            background: linear-gradient(135deg, #00ff88, #00cc66);
+            color: #1a1a1a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title-bar">
+            🥁 DRUMMER'S METRONOME & BPM TRACKER 🎵
+        </div>
+
+        <div class="header">
+            <h1>Live Performance Preview</h1>
+            <p>Interactive UI Demo - Click TAP to simulate tapping</p>
+        </div>
+
+        <!-- Setlist Header -->
+        <div class="setlist-header">
+            <div class="song-name">Now Playing: Blinding Lights</div>
+            <div class="song-bpm">1 of 3 • 103 BPM</div>
+        </div>
+
+        <!-- BPM Display -->
+        <div class="bpm-section">
+            <div class="bpm-label">Tempo</div>
+            <div class="bpm-value" id="bpmValue">120</div>
+            <div class="time-signature">4/4</div>
+        </div>
+
+        <!-- Tap Area -->
+        <div class="tap-area" id="tapArea" onclick="tap()">
+            <div class="tap-text">TAP</div>
+            <div class="beat-indicators">
+                <div class="beat-dot" id="beat0"></div>
+                <div class="beat-dot" id="beat1"></div>
+                <div class="beat-dot" id="beat2"></div>
+                <div class="beat-dot" id="beat3"></div>
+            </div>
+        </div>
+
+        <!-- BPM Controls -->
+        <div class="bpm-controls">
+            <button class="btn-control" onclick="changeBpm(-5)">−5</button>
+            <button class="btn-control" onclick="changeBpm(-1)">−</button>
+            <button class="btn-control" onclick="changeBpm(1)">+</button>
+            <button class="btn-control" onclick="changeBpm(5)">+5</button>
+        </div>
+
+        <!-- Play Control -->
+        <div class="play-controls">
+            <button class="btn-play" id="playBtn" onclick="togglePlay()">▶ Play</button>
+        </div>
+
+        <!-- Info -->
+        <div class="info-box">
+            Tap the area to record beats. Metrics update in real-time.
+        </div>
+
+        <!-- Tracker 1 -->
+        <div class="tracker">
+            <div class="tracker-name">Quick Track (5-frame, 30s)</div>
+            <div class="metrics">
+                <div class="metric-item">
+                    <div class="metric-label">Current BPM</div>
+                    <div class="metric-value" id="currentBpm">0.0</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Average BPM</div>
+                    <div class="metric-value" id="avgBpm">120.0</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Pocket</div>
+                    <div class="metric-value pocket" id="pocket">85%</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Trend</div>
+                    <div class="metric-value" id="trend">Stable</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tracker 2 -->
+        <div class="tracker">
+            <div class="tracker-name">Medium Track (10-frame, 60s)</div>
+            <div class="metrics">
+                <div class="metric-item">
+                    <div class="metric-label">Avg BPM</div>
+                    <div class="metric-value" id="avgBpm2">120.0</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Pocket</div>
+                    <div class="metric-value pocket" id="pocket2">82%</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Std Dev</div>
+                    <div class="metric-value" id="stdDev">1.25</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Taps</div>
+                    <div class="metric-value" id="tapCount">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="btn-nav" onclick="prevSong()">⬅ Previous</button>
+            <button class="btn-nav" onclick="nextSong()">Next ➡</button>
+        </div>
+
+        <div style="text-align: center; color: #666; font-size: 12px; margin-top: 30px;">
+            <p>✅ This is a static preview of the UI</p>
+            <p>The real app will have:</p>
+            <p>• Real-time audio metronome</p>
+            <p>• Live BPM calculations on every tap</p>
+            <p>• MIDI output capability</p>
+            <p>• Cloud sync & history</p>
+        </div>
+    </div>
+
+    <script>
+        let bpm = 120;
+        let isPlaying = false;
+        let tapCount = 0;
+        let lastTapTime = 0;
+        let currentBeatIndex = 0;
+        let pocketScore = 85;
+        let avgBpm = 120;
+
+        const songs = [
+            { name: 'Blinding Lights', bpm: 103 },
+            { name: 'Good as Hell', bpm: 106 },
+            { name: 'Levitating', bpm: 103 }
+        ];
+        let currentSongIndex = 0;
+
+        function updateBpmDisplay() {
+            document.getElementById('bpmValue').textContent = bpm;
+        }
+
+        function changeBpm(delta) {
+            bpm = Math.max(30, Math.min(300, bpm + delta));
+            updateBpmDisplay();
+        }
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const btn = document.getElementById('playBtn');
+            if (isPlaying) {
+                btn.textContent = '⏸ Pause';
+                btn.classList.add('active');
+                startMetronome();
+            } else {
+                btn.textContent = '▶ Play';
+                btn.classList.remove('active');
+                stopMetronome();
+            }
+        }
+
+        let beatInterval;
+
+        function startMetronome() {
+            let beatMs = (60000 / bpm);
+            let beatIndex = 0;
+            beatInterval = setInterval(() => {
+                beatIndex = (beatIndex + 1) % 4;
+                updateBeatIndicator(beatIndex);
+                playBeep();
+            }, beatMs);
+        }
+
+        function stopMetronome() {
+            clearInterval(beatInterval);
+            updateAllBeatIndicators(false);
+        }
+
+        function updateBeatIndicator(index) {
+            updateAllBeatIndicators(false);
+            document.getElementById(`beat${index}`).classList.add('active');
+        }
+
+        function updateAllBeatIndicators(active) {
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`beat${i}`);
+                if (active) el.classList.add('active');
+                else el.classList.remove('active');
+            }
+        }
+
+        function playBeep() {
+            // Visual feedback
+            const tapArea = document.getElementById('tapArea');
+            tapArea.classList.add('active');
+            setTimeout(() => {
+                tapArea.classList.remove('active');
+            }, 100);
+        }
+
+        function tap() {
+            if (!isPlaying) return;
+
+            tapCount++;
+            const now = Date.now();
+
+            if (lastTapTime > 0) {
+                const interval = (now - lastTapTime);
+                const calculatedBpm = Math.round((60000 / interval) * 10) / 10;
+                document.getElementById('currentBpm').textContent = calculatedBpm.toFixed(1);
+            }
+
+            lastTapTime = now;
+            document.getElementById('tapCount').textContent = tapCount;
+
+            // Simulate pocket score variation
+            pocketScore = Math.max(70, Math.min(98, pocketScore + (Math.random() * 4 - 2)));
+            document.getElementById('pocket').textContent = Math.round(pocketScore) + '%';
+            document.getElementById('pocket2').textContent = Math.round(pocketScore - 3) + '%';
+
+            // Simulate average BPM
+            avgBpm = Math.round((avgBpm * 0.8 + bpm * 0.2) * 10) / 10;
+            document.getElementById('avgBpm').textContent = avgBpm.toFixed(1);
+            document.getElementById('avgBpm2').textContent = avgBpm.toFixed(1);
+
+            // Simulate std dev
+            const stdDev = (Math.abs(avgBpm - bpm) * 0.1 + Math.random() * 0.3).toFixed(2);
+            document.getElementById('stdDev').textContent = stdDev;
+
+            // Visual feedback
+            const tapArea = document.getElementById('tapArea');
+            tapArea.classList.add('active');
+            setTimeout(() => {
+                tapArea.classList.remove('active');
+            }, 100);
+        }
+
+        function prevSong() {
+            if (currentSongIndex > 0) {
+                currentSongIndex--;
+                updateSongDisplay();
+            }
+        }
+
+        function nextSong() {
+            if (currentSongIndex < songs.length - 1) {
+                currentSongIndex++;
+                updateSongDisplay();
+            }
+        }
+
+        function updateSongDisplay() {
+            // Reset tracker data
+            tapCount = 0;
+            pocketScore = 85;
+            avgBpm = songs[currentSongIndex].bpm;
+            bpm = songs[currentSongIndex].bpm;
+            updateBpmDisplay();
+            document.getElementById('currentBpm').textContent = '0.0';
+            document.getElementById('tapCount').textContent = '0';
+            // (Would update other fields too)
+        }
+
+        // Initialize
+        updateBpmDisplay();
+    </script>
+</body>
+</html>
